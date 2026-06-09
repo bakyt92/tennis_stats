@@ -1,3 +1,5 @@
+"""Court model and pipeline tuning constants. All distances are in meters."""
+
 from dataclasses import dataclass
 
 
