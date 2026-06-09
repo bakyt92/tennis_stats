@@ -29,6 +29,13 @@ def test_missing_schema_version_is_invalid():
         validate_match(doc)
 
 
+def test_wrong_schema_version_is_invalid():
+    doc = _minimal_valid()
+    doc["schema_version"] = "2.0"
+    with pytest.raises(ValidationError):
+        validate_match(doc)
+
+
 def test_bounce_requires_in_flag():
     doc = _minimal_valid()
     doc["aggregates"]["bounce_map"] = [{"x": 1.0, "y": 2.0}]  # missing "in"

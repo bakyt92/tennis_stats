@@ -1,5 +1,7 @@
 from jsonschema import validate as _validate
 
+SCHEMA_VERSION = "1.0"
+
 _BOUNCE = {
     "type": "object",
     "required": ["x", "y", "in"],
@@ -11,7 +13,7 @@ MATCH_SCHEMA = {
     "type": "object",
     "required": ["schema_version", "source", "court", "players", "rallies", "aggregates", "warnings"],
     "properties": {
-        "schema_version": {"type": "string"},
+        "schema_version": {"const": SCHEMA_VERSION},
         "source": {
             "type": "object",
             "required": ["youtube_id", "url", "fps", "duration_s"],
