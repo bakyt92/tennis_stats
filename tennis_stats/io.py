@@ -1,5 +1,6 @@
 import json
 from pathlib import Path
+from typing import Any
 
 
 class RunDir:
@@ -14,8 +15,11 @@ class RunDir:
     def exists(self, name: str) -> bool:
         return self._artifact_path(name).exists()
 
-    def write_json(self, name: str, data) -> None:
+    def write_json(self, name: str, data: Any) -> None:
         self._artifact_path(name).write_text(json.dumps(data, indent=2))
 
-    def read_json(self, name: str):
-        return json.loads(self._artifact_path(name).read_text())
+    def read_json(self, name: str) -> Any:
+        path = self._artifact_path(name)
+        if not path.exists():
+            raise FileNotFoundError(f"Artifact '{name}' not found in {self.path}")
+        return json.loads(path.read_text())
