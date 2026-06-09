@@ -1,3 +1,4 @@
+# tennis_stats/cli.py
 from collections.abc import Callable
 from pathlib import Path
 from typing import Any
@@ -6,7 +7,7 @@ import typer
 
 from tennis_stats.io import RunDir, stage_hash
 
-Stage = tuple[str, Callable[[RunDir], None]]
+Stage = tuple[str, Callable[[RunDir, dict[str, Any]], None]]
 
 app = typer.Typer(help="Tennis stats CV pipeline")
 
@@ -16,27 +17,41 @@ def _main() -> None:
     """Tennis stats CV pipeline."""
 
 
-def _echo_stage(run: RunDir) -> None:
+def _echo_stage(run: RunDir, params: dict[str, Any]) -> None:
     run.write_json("echo", {"video_id": run.video_id})
 
 
-# (name, fn) in execution order. Later plans append real stages here.
+# (name, fn) in execution order. Real stages are wired in a later task.
 STAGES: list[Stage] = [("echo", _echo_stage)]
+
+
+def _forced_from(stages: list[Stage], force: str | None) -> set[str]:
+    if force is None:
+        return set()
+    names = [n for n, _ in stages]
+    if force not in names:
+        raise ValueError(f"Unknown stage to force: {force!r}. Known stages: {names}")
+    return set(names[names.index(force):])
 
 
 def run_pipeline(
     video_id: str,
     stages: list[Stage],
     base: str | Path = "data/runs",
-    stage_inputs: dict[str, dict[str, Any]] | None = None,
+    params: dict[str, dict[str, Any]] | None = None,
+    force: str | None = None,
 ) -> RunDir:
-    stage_inputs = stage_inputs or {}
+    params = params or {}
+    forced = _forced_from(stages, force)
     run = RunDir(video_id, base=base)
+    upstream: list[str] = []
     for name, fn in stages:
-        h = stage_hash(stage_inputs.get(name, {"stage": name}))
-        if run.should_run(name, h):
-            fn(run)
+        # Cache key chains in all upstream hashes, so an upstream change cascades.
+        h = stage_hash({"params": params.get(name, {}), "upstream": list(upstream)})
+        if name in forced or run.should_run(name, h):
+            fn(run, params.get(name, {}))
             run.record_stage(name, h)
+        upstream.append(h)
     return run
 
 
