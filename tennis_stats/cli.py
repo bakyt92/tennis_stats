@@ -1,5 +1,12 @@
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
 import typer
+
 from tennis_stats.io import RunDir, stage_hash
+
+Stage = tuple[str, Callable[[RunDir], None]]
 
 app = typer.Typer(help="Tennis stats CV pipeline")
 
@@ -14,10 +21,15 @@ def _echo_stage(run: RunDir) -> None:
 
 
 # (name, fn) in execution order. Later plans append real stages here.
-STAGES = [("echo", _echo_stage)]
+STAGES: list[Stage] = [("echo", _echo_stage)]
 
 
-def run_pipeline(video_id, stages, base="data/runs", stage_inputs=None):
+def run_pipeline(
+    video_id: str,
+    stages: list[Stage],
+    base: str | Path = "data/runs",
+    stage_inputs: dict[str, dict[str, Any]] | None = None,
+) -> RunDir:
     stage_inputs = stage_inputs or {}
     run = RunDir(video_id, base=base)
     for name, fn in stages:
@@ -29,7 +41,7 @@ def run_pipeline(video_id, stages, base="data/runs", stage_inputs=None):
 
 
 @app.command("run-all")
-def run_all(video_id: str, base: str = "data/runs"):
+def run_all(video_id: str, base: str = "data/runs") -> None:
     run_pipeline(video_id, STAGES, base=base)
     typer.echo(f"Pipeline complete for {video_id}")
 
