@@ -1,4 +1,3 @@
-from pathlib import Path
 import typer
 from tennis_stats.io import RunDir, stage_hash
 
