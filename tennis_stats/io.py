@@ -4,7 +4,12 @@ from pathlib import Path
 from typing import Any
 
 
-def stage_hash(inputs: dict) -> str:
+def stage_hash(inputs: dict[str, Any]) -> str:
+    """SHA-256 of a stage's inputs, used as a cache key.
+
+    Values must be JSON-serializable. Type fidelity matters: 1 and 1.0
+    hash differently, so normalize config types before hashing.
+    """
     payload = json.dumps(inputs, sort_keys=True).encode()
     return hashlib.sha256(payload).hexdigest()
 
@@ -31,9 +36,10 @@ class RunDir:
         return json.loads(path.read_text())
 
     def _manifest_path(self) -> Path:
-        return self.path / "manifest.json"
+        # Underscore prefix so it can't collide with a write_json("manifest") artifact.
+        return self.path / "_manifest.json"
 
-    def _read_manifest(self) -> dict:
+    def _read_manifest(self) -> dict[str, str]:
         p = self._manifest_path()
         return json.loads(p.read_text()) if p.exists() else {}
 
