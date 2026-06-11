@@ -54,3 +54,8 @@ def test_force_unknown_stage_raises(tmp_path):
 def test_run_all_without_video_id_fails():
     result = runner.invoke(app, ["run-all"])
     assert result.exit_code != 0
+
+
+def test_run_all_command_wiring_exits_zero(tmp_path):
+    result = runner.invoke(app, ["run-all", "vid", "--base", str(tmp_path)])
+    assert result.exit_code == 0, result.output

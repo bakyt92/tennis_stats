@@ -26,6 +26,7 @@ STAGES: list[Stage] = [("echo", _echo_stage)]
 
 
 def _forced_from(stages: list[Stage], force: str | None) -> set[str]:
+    """Stage names that must run due to force, inclusive of the named stage onward."""
     if force is None:
         return set()
     names = [n for n, _ in stages]
@@ -51,6 +52,7 @@ def run_pipeline(
         if name in forced or run.should_run(name, h):
             fn(run, params.get(name, {}))
             run.record_stage(name, h)
+        # Append even when cached: downstream stages must see a stable chain entry.
         upstream.append(h)
     return run
 
