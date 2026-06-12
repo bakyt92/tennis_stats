@@ -86,6 +86,19 @@ def test_run_all_passes_force(tmp_path, monkeypatch):
         [("download", lambda r, p: calls.append("d")), ("segment", lambda r, p: calls.append("s"))],
     )
     args = ["run-all", "vid", "u", "--base", str(tmp_path)]
-    runner.invoke(app, args)
+    assert runner.invoke(app, args).exit_code == 0
     runner.invoke(app, args + ["--force", "segment"])
     assert calls == ["d", "s", "s"]   # second invocation forces only segment
+
+
+def test_run_all_invalid_force_is_handled_cleanly(tmp_path, monkeypatch):
+    import tennis_stats.cli as cli
+
+    monkeypatch.setattr(
+        cli, "STAGES", [("download", lambda r, p: None), ("segment", lambda r, p: None)]
+    )
+    result = runner.invoke(
+        app, ["run-all", "vid", "u", "--base", str(tmp_path), "--force", "bogus"]
+    )
+    assert result.exit_code != 0
+    assert not isinstance(result.exception, ValueError)   # handled, not a raw traceback

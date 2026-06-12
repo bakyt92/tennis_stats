@@ -61,10 +61,12 @@ def run_pipeline(
 
 @app.command("run-all")
 def run_all(
-    video_id: str,
-    url: str,
-    base: str = "data/runs",
-    force: str | None = None,
+    video_id: str = typer.Argument(..., help="Run identifier; names the cache dir under <base>/."),
+    url: str = typer.Argument(..., help="YouTube URL to download and analyze."),
+    base: str = typer.Option("data/runs", help="Base directory for cached run artifacts."),
+    force: str | None = typer.Option(
+        None, help="Force-rerun from this stage onward. One of: download, segment."
+    ),
 ) -> None:
     params = {
         "download": {"url": url},
@@ -74,7 +76,11 @@ def run_all(
             "court_score_threshold": config.COURT_SCORE_THRESHOLD,
         },
     }
-    run_pipeline(video_id, STAGES, base=base, params=params, force=force)
+    try:
+        run_pipeline(video_id, STAGES, base=base, params=params, force=force)
+    except ValueError as exc:
+        typer.echo(str(exc), err=True)
+        raise typer.Exit(1) from None
     typer.echo(f"Pipeline complete for {video_id}")
 
 
