@@ -36,6 +36,17 @@ def test_video_reader_samples_at_target_rate(tmp_path):
     assert times[0] == pytest.approx(0.0, abs=0.01)
 
 
+def test_video_reader_empty_clip_yields_nothing(tmp_path):
+    p = tmp_path / "empty.avi"
+    _write_video(p, n_frames=0, fps=10)   # yt-dlp can produce a 0-frame partial file
+    assert list(VideoReader(p).frames()) == []
+
+
+def test_video_reader_rejects_nonpositive_sample_fps(tmp_path):
+    with pytest.raises(ValueError):
+        VideoReader(tmp_path / "v.avi", sample_fps=0)
+
+
 def test_frame_diff_zero_for_identical_and_high_for_opposite():
     black = np.zeros((10, 10, 3), dtype=np.uint8)
     white = np.full((10, 10, 3), 255, dtype=np.uint8)
