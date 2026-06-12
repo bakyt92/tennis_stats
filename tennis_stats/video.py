@@ -5,6 +5,18 @@ import cv2
 import numpy as np
 
 
+def find_video(directory: str | Path) -> Path:
+    """Locate the downloaded video file (video.*) in a run directory.
+
+    yt-dlp may write any container extension (mp4, webm, mkv) depending on the
+    available streams, so we glob rather than assume .mp4.
+    """
+    matches = sorted(Path(directory).glob("video.*"))
+    if not matches:
+        raise FileNotFoundError(f"No video.* found in {directory}")
+    return matches[0]
+
+
 def probe_video(path: str | Path) -> dict:
     """Read fps, frame count, dimensions, and duration from a video file."""
     cap = cv2.VideoCapture(str(path))

@@ -1,7 +1,17 @@
 import cv2
 import numpy as np
 import pytest
-from tennis_stats.video import probe_video, VideoReader, frame_diff
+from tennis_stats.video import find_video, probe_video, VideoReader, frame_diff
+
+
+def test_find_video_locates_any_extension(tmp_path):
+    (tmp_path / "video.webm").write_bytes(b"x")
+    assert find_video(tmp_path).name == "video.webm"
+
+
+def test_find_video_raises_when_absent(tmp_path):
+    with pytest.raises(FileNotFoundError):
+        find_video(tmp_path)
 
 
 def _write_video(path, n_frames, fps=10, size=(64, 48), color_step=10):
