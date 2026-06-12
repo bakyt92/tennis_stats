@@ -16,6 +16,7 @@ def segment_stage(run: RunDir, params: dict[str, Any]) -> None:
     cut_threshold = params.get("cut_threshold", config.CUT_THRESHOLD)
     court_threshold = params.get("court_score_threshold", config.COURT_SCORE_THRESHOLD)
 
+    # find_video raises if the download stage produced nothing — that aborts (boundary failure).
     reader = VideoReader(find_video(run.path), sample_fps=sample_fps)
     times: list[float] = []
     frames = []
@@ -23,8 +24,8 @@ def segment_stage(run: RunDir, params: dict[str, Any]) -> None:
         for t, frame in reader.frames():
             times.append(t)
             frames.append(frame)
-    except (FileNotFoundError, Exception):
-        # Unreadable or empty video — fall through to the <2-frame guard below.
+    except FileNotFoundError:
+        # The file exists but can't be decoded (empty/corrupt) — degrade to no segments.
         pass
 
     if len(frames) < 2:
