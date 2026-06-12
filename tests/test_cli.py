@@ -56,6 +56,36 @@ def test_run_all_without_video_id_fails():
     assert result.exit_code != 0
 
 
-def test_run_all_command_wiring_exits_zero(tmp_path):
-    result = runner.invoke(app, ["run-all", "vid", "--base", str(tmp_path)])
+def test_run_all_invokes_pipeline_with_url(tmp_path, monkeypatch):
+    import tennis_stats.cli as cli
+
+    seen = {}
+
+    def fake_download(run, params):
+        seen["url"] = params["url"]
+        run.write_json("source", {"youtube_id": "x"})
+
+    def fake_segment(run, params):
+        run.write_json("segments", {"segments": []})
+
+    monkeypatch.setattr(cli, "STAGES", [("download", fake_download), ("segment", fake_segment)])
+    result = runner.invoke(
+        app, ["run-all", "vid", "https://youtu.be/x", "--base", str(tmp_path)]
+    )
     assert result.exit_code == 0, result.output
+    assert seen["url"] == "https://youtu.be/x"
+
+
+def test_run_all_passes_force(tmp_path, monkeypatch):
+    import tennis_stats.cli as cli
+
+    calls = []
+    monkeypatch.setattr(
+        cli,
+        "STAGES",
+        [("download", lambda r, p: calls.append("d")), ("segment", lambda r, p: calls.append("s"))],
+    )
+    args = ["run-all", "vid", "u", "--base", str(tmp_path)]
+    runner.invoke(app, args)
+    runner.invoke(app, args + ["--force", "segment"])
+    assert calls == ["d", "s", "s"]   # second invocation forces only segment

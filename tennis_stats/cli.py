@@ -5,7 +5,10 @@ from typing import Any
 
 import typer
 
+from tennis_stats import config
 from tennis_stats.io import RunDir, stage_hash
+from tennis_stats.stages.download import download_stage
+from tennis_stats.stages.segment import segment_stage
 
 Stage = tuple[str, Callable[[RunDir, dict[str, Any]], None]]
 
@@ -17,12 +20,11 @@ def _main() -> None:
     """Tennis stats CV pipeline."""
 
 
-def _echo_stage(run: RunDir, params: dict[str, Any]) -> None:
-    run.write_json("echo", {"video_id": run.video_id})
-
-
-# (name, fn) in execution order. Real stages are wired in a later task.
-STAGES: list[Stage] = [("echo", _echo_stage)]
+# (name, fn) in execution order. Later plans append court/players/ball/etc.
+STAGES: list[Stage] = [
+    ("download", download_stage),
+    ("segment", segment_stage),
+]
 
 
 def _forced_from(stages: list[Stage], force: str | None) -> set[str]:
@@ -58,8 +60,21 @@ def run_pipeline(
 
 
 @app.command("run-all")
-def run_all(video_id: str, base: str = "data/runs") -> None:
-    run_pipeline(video_id, STAGES, base=base)
+def run_all(
+    video_id: str,
+    url: str,
+    base: str = "data/runs",
+    force: str | None = None,
+) -> None:
+    params = {
+        "download": {"url": url},
+        "segment": {
+            "sample_fps": config.SEGMENT_SAMPLE_FPS,
+            "cut_threshold": config.CUT_THRESHOLD,
+            "court_score_threshold": config.COURT_SCORE_THRESHOLD,
+        },
+    }
+    run_pipeline(video_id, STAGES, base=base, params=params, force=force)
     typer.echo(f"Pipeline complete for {video_id}")
 
 
