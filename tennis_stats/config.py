@@ -28,3 +28,8 @@ COURT = CourtModel()
 # Default tuning thresholds (used by later stages).
 BALL_GAP_INTERP_FRAMES = 5
 COURT_CONFIDENCE_MIN = 0.5
+
+# Segmentation tuning (stage 2).
+SEGMENT_SAMPLE_FPS = 1.0
+CUT_THRESHOLD = 0.3
+COURT_SCORE_THRESHOLD = 3.0
