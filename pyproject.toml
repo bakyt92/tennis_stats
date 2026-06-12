@@ -7,6 +7,7 @@ dependencies = [
     "opencv-python-headless>=4.9",
     "typer>=0.12",
     "jsonschema>=4.21",
+    "yt-dlp>=2024.0",
 ]
 
 [project.optional-dependencies]
