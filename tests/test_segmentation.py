@@ -24,12 +24,15 @@ def test_court_line_score_zero_for_blank_positive_for_lines():
 def test_find_cuts_flags_indices_over_threshold():
     assert find_cuts([0.1, 0.9, 0.1, 0.8], threshold=0.5) == [1, 3]
     assert find_cuts([0.1, 0.2], threshold=0.5) == []
+    assert find_cuts([0.5], threshold=0.5) == [0]   # boundary is inclusive (>=)
 
 
 def test_shots_from_cuts_partitions_frames():
     # cut at frame index 1 means that frame ends a shot (end is exclusive)
     assert shots_from_cuts(5, [1]) == [(0, 2), (2, 5)]
     assert shots_from_cuts(3, []) == [(0, 3)]
+    assert shots_from_cuts(5, [1, 3]) == [(0, 2), (2, 4), (4, 5)]   # multiple cuts
+    assert shots_from_cuts(5, [1, 1]) == [(0, 2), (2, 5)]           # duplicates ignored
 
 
 def test_main_camera_segments_merges_contiguous_above_threshold():
