@@ -29,7 +29,9 @@ COURT = CourtModel()
 BALL_GAP_INTERP_FRAMES = 5
 COURT_CONFIDENCE_MIN = 0.5
 
-# Segmentation tuning (stage 2).
+# Segmentation tuning (stage 2). Defaults from synthetic tests; calibrate on
+# real broadcast footage. COURT_SCORE_THRESHOLD is a raw Hough line count
+# (court_line_score): a main-camera court view scores high, cutaways near zero.
 SEGMENT_SAMPLE_FPS = 1.0
 CUT_THRESHOLD = 0.3
 COURT_SCORE_THRESHOLD = 3.0

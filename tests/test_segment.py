@@ -28,6 +28,7 @@ def test_segment_stage_isolates_court_scene(tmp_path):
     out = run.read_json("segments")["segments"]
     assert len(out) == 1                       # only the court scene survives
     assert out[0]["start_s"] < 0.5             # starts at the beginning
+    assert out[0]["end_s"] > 0.5               # has real duration (not a degenerate t=0 blip)
     assert out[0]["end_s"] < 1.5               # ends around the cut (~1s), not into scene 2
 
 
